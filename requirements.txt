@@ -1,0 +1,5 @@
+allure-pytest==2.15.2
+playwright==1.57.0
+pytest==8.4.2
+pytest-playwright==0.7.1
+python-dotenv==1.2.1

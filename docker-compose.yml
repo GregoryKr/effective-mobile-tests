@@ -1,0 +1,47 @@
+version: '3.8'
+
+services:
+  tests:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: effective-mobile-tests
+    # Increase shared memory for stable browser operation
+    shm_size: '2gb'
+    volumes:
+      # Mount directories to save results to host
+      - ./allure-results:/app/allure-results
+      - ./tests/reports:/app/tests/reports
+      - ./tests/screenshots:/app/tests/screenshots
+      - ./screenshots:/app/screenshots
+    environment:
+      # Basic configuration
+      - PYTHONUNBUFFERED=1
+      - TZ=Europe/Moscow
+      # In Docker ALWAYS headless
+      - PLAYWRIGHT_HEADLESS=true
+      - DISPLAY=:99
+      # Flags for Chromium stability on M3
+      - CHROMIUM_FLAGS=--disable-dev-shm-usage --no-sandbox --disable-setuid-sandbox --disable-gpu
+    # Limit resources
+    deploy:
+      resources:
+        limits:
+          memory: 2G
+          cpus: '2.0'
+    # Container will stop automatically after tests
+    restart: "no"
+
+  # Optional: Allure server for viewing reports
+  allure:
+    image: "frankescobar/allure-docker-service:latest"
+    container_name: allure-service
+    environment:
+      CHECK_RESULTS_EVERY_SECONDS: 1
+      KEEP_HISTORY: 1
+    ports:
+      - "5050:5050"
+    volumes:
+      - ./allure-results:/app/allure-results
+    depends_on:
+      - tests
